@@ -14,3 +14,15 @@ Visa, Mastercard and UnionPay acquisition, normalization, screening, routing, se
 - [Security](SECURITY.md)
 
 Public design only; synthetic examples, no proprietary data. Human approval required for compliance decisions.
+
+## Synthetic MVP quickstart
+
+```sh
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m pytest -q
+python -m uvicorn src.main:app --host 127.0.0.1 --port 8000
+```
+
+Open http://127.0.0.1:8000/docs or POST examples/bulletin.json to /review/matrix. GET /schema/bulletin returns the current minimal schema. The API accepts synthetic evidence assertions, not verified production evidence. No authentication, persistence, actual extraction, Excel import, Jira or Azure integration yet. Never expose this prototype publicly.
