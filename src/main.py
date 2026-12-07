@@ -1,9 +1,11 @@
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Response
 from pydantic import BaseModel, Field
 
 from src.config import RoutingRule, compile_release, route
 from src.decision import decide
 from src.models import Bulletin, ReviewInput
+from src.normalization import normalize
+from src.report import build_report
 
 app = FastAPI(title="Compliance Agent synthetic MVP")
 SYSTEMS = ("S01", "S02", "S03", "S04")
@@ -52,3 +54,23 @@ def matrix(request: MatrixRequest):
                      "suggested_teams": route(req.categories, RELEASE)})
     return {"bulletin_id": request.bulletin.bulletin_id, "revision": request.bulletin.revision,
             "config_release": RELEASE.version, "closure_allowed": False, "rows": rows}
+
+
+class NormalizeRequest(BaseModel):
+    scheme: str
+    record: dict
+
+
+@app.post("/bulletin/normalize")
+def normalize_endpoint(request: NormalizeRequest):
+    try:
+        return normalize(request.scheme, request.record)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+
+
+@app.post("/review/report")
+def report_endpoint(request: MatrixRequest):
+    return Response(build_report(request.bulletin, matrix(request)),
+                    media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    headers={"Content-Disposition": "attachment; filename=review.xlsx"})
