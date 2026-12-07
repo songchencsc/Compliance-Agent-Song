@@ -26,3 +26,7 @@ python -m uvicorn src.main:app --host 127.0.0.1 --port 8000
 ```
 
 Open http://127.0.0.1:8000/docs or POST examples/bulletin.json to /review/matrix. GET /schema/bulletin returns the current minimal schema. The API accepts synthetic evidence assertions, not verified production evidence. No authentication, persistence, actual extraction, Excel import, Jira or Azure integration yet. Never expose this prototype publicly.
+
+## V0.2 prototype
+
+POST /bulletin/normalize accepts {scheme, record} with synthetic scheme aliases and pre-extracted requirements. POST /review/report accepts the same payload as /review/matrix and returns an eight-sheet XLSX snapshot. These adapters do not parse PDFs or call AI. All review decisions remain provisional. Jira sheet is empty. See tests/test_normalization_report.py. Issues DEV-001 through DEV-010 track remaining work.
