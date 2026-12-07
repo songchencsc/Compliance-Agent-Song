@@ -1,0 +1,9 @@
+# Configuration assets
+01 Business Capability Matrix; 02 Impact Rule Catalog; 03 Technical Review Checklist; 04 Department Ownership Matrix; 05 System Registry; 06 System Module Mapping; 07 System Evidence Catalog; 08 Bulletin Field Definition; 09 Scheme Field Mapping; 10 Change Type Taxonomy; 11 Extraction Validation Rules; 12 Portal Connector Configuration; 13 Bulletin Category Taxonomy; 14 Review Routing Rules; 15 System Service Catalog; 16 Reviewer Assignment Matrix; 17 Jira Integration Mapping; 18 SLA & Escalation Rules.
+19 Bulletin Review Report is output, not runtime configuration.
+## Publication
+Excel import -> typed validation and cross-reference checks -> compile JSON/schema/rules/prompt fragments -> regression/diff -> SME approval -> immutable release -> runtime cache. PostgreSQL authoritative; Excel authoring only. No per-request Excel parsing. Filter rules by scheme/family/system/change type, retain global safety rules. Pin release for in-flight runs; new runs use latest; rollback and flag affected prior reviews.
+Common metadata: stable ID, version, enabled, owner, approval_status, source_ref. DRAFT/PENDING_REVIEW/APPROVED/REJECTED/RETIRED. Only approved enabled published records execute.
+Mapping fields: mapping_id, scheme, document_type, source_field, target_field, method, search_pattern, section_hint, guard_condition, validation_rule_id, priority, fallback_method, source_ref, enabled, version, owner, approved_by, approval_status. Free-text guards guide extraction; structured validators enforce checks. Unsupported operators require code changes.
+Rules: global/family/system scope, scheme filter, trigger, typed predicates, required checks by evidence mode, decision outcomes, evidence policy and approval. No arbitrary code execution from Excel.
+Assets 01–11 and 19 are maintained separately; 12–18 are planned. Public repo contains specifications and synthetic examples only, not private workbooks.
