@@ -1,9 +1,12 @@
-from fastapi import FastAPI, HTTPException, Response
+from fastapi import FastAPI, HTTPException, Response, UploadFile
 from pydantic import BaseModel, Field
 
 from src.config import RoutingRule, compile_release, route
 from src.decision import decide
 from src.models import Bulletin, ReviewInput
+from src.ingestion import ingest_pdf, MAX_BYTES
+from src.extraction import MockAzureExtractionAdapter
+from src.excel_config import compile_workbook
 from src.normalization import normalize
 from src.report import build_report
 
@@ -74,3 +77,34 @@ def report_endpoint(request: MatrixRequest):
     return Response(build_report(request.bulletin, matrix(request)),
                     media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                     headers={"Content-Disposition": "attachment; filename=review.xlsx"})
+
+
+@app.post("/bulletin/ingest")
+async def ingest_endpoint(file: UploadFile):
+    try:
+        return ingest_pdf(await file.read(MAX_BYTES + 1))
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+
+
+class MockExtractionRequest(BaseModel):
+    scheme: str
+    document: dict
+    fixture: dict
+
+
+@app.post("/bulletin/extract/mock")
+def mock_extract(request: MockExtractionRequest):
+    try:
+        return MockAzureExtractionAdapter().extract(request.scheme, request.document, request.fixture)
+    except (ValueError, KeyError, TypeError) as exc:
+        raise HTTPException(422, "Invalid mock extraction input") from exc
+
+
+@app.post("/config/compile")
+async def compile_endpoint(file: UploadFile, version: str):
+    try:
+        release = compile_workbook(await file.read(2 * 1024 * 1024 + 1), version)
+        return {"version": release.version, "routes": release.routes, "published": False}
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
