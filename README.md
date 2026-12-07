@@ -30,3 +30,7 @@ Open http://127.0.0.1:8000/docs or POST examples/bulletin.json to /review/matrix
 ## V0.2 prototype
 
 POST /bulletin/normalize accepts {scheme, record} with synthetic scheme aliases and pre-extracted requirements. POST /review/report accepts the same payload as /review/matrix and returns an eight-sheet XLSX snapshot. These adapters do not parse PDFs or call AI. All review decisions remain provisional. Jira sheet is empty. See tests/test_normalization_report.py. Issues DEV-001 through DEV-010 track remaining work.
+
+## V0.3 prototype
+
+POST /bulletin/ingest accepts multipart PDF (10 MiB, 100 pages); blank pages flag OCR/manual review. POST /bulletin/extract/mock accepts scheme, ingested document and synthetic structured fixture; exact evidence text must occur on the referenced page. No Azure request. POST /config/compile?version=demo accepts XLSX with Routing Rules sheet and headers rule_id, category, team, enabled, approval_status. Only enabled approved rows compile. This is a release candidate, not publication; matrix still uses its fixed demo release. No real documents or configs in this public repo. OCR, table extraction, attachment handling and full 18-asset compiler remain future work.
