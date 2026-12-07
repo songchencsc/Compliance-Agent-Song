@@ -3,10 +3,10 @@ from pydantic import BaseModel, Field
 
 from src.config import RoutingRule, compile_release, route
 from src.decision import decide
-from src.models import Bulletin, ReviewInput
-from src.ingestion import ingest_pdf, MAX_BYTES
-from src.extraction import MockAzureExtractionAdapter
 from src.excel_config import compile_workbook
+from src.extraction import MockAzureExtractionAdapter
+from src.ingestion import MAX_BYTES, ingest_pdf
+from src.models import Bulletin, ReviewInput
 from src.normalization import normalize
 from src.report import build_report
 
