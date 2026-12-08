@@ -1,0 +1,19 @@
+{
+  "bulletin": {
+    "scheme": "VISA",
+    "bulletin_id": "DEMO-001",
+    "revision": "1",
+    "title": "Synthetic field change",
+    "requirements": [
+      {
+        "requirement_id": "R001",
+        "summary": "Synthetic field length change",
+        "categories": [
+          "ATM"
+        ],
+        "change_type": "FIELD_LENGTH_CHANGE"
+      }
+    ]
+  },
+  "reviews": []
+}

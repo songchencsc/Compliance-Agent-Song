@@ -1,0 +1,13 @@
+# Report contract (asset 19)
+One bulletin revision, one report, independent system and team reviews. Eight logical sheets: Readme, Bulletin, Requirements, Impact Matrix, System Reviews, Team Reviews, Evidence, Jira Tasks.
+Matrix rows are requirements; columns are system IDs. Example synthetic:
+| Requirement | S01 | S02 | S03 | S04 |
+|---|---|---|---|---|
+| R001 field length | Impact | Already Compliant | Potential Impact | Insufficient Evidence |
+| R002 product rule | Already Compliant | Impact | Not Applicable | Not Applicable |
+Each cell links to detail keyed by requirement/system/run: analysis mode, services, applicability, compliance, change, AI decision/comment, human decision/comment, evidence IDs, required checks, missing evidence, open questions, reviewer, status, approval, Jira keys, configuration release and deployed version.
+Team reviews independently capture business/operations/interface/certification impact. Overall confirmed impact if any approved impact; unresolved reviews remain visible and block closure. Distinguish provisional from approved decisions. Matrix and summary derived from detail, not manually maintained snapshots in production.
+Evidence: evidence_id, type, source_ref, page/section or commit/path/line, supported claim, version, timestamp, access classification. Jira task links: requirement, system/team, task type, owner, due date, issue key, status.
+
+## V2.0 multi-bulletin export (DEV-011, issue #12)
+Retain the single-bulletin eight-sheet API. Add a batch export with nine sheets: Dashboard, Readme, Bulletin Register, Requirements, Impact Matrix, System Reviews, Team Reviews, Evidence, Jira Tasks. Bulletin key = scheme + bulletin ID + revision; requirement key adds requirement ID. Use collision-safe encoding. Select one explicit review run per requirement/system/team, retain its configuration release and reject duplicates and orphans. Register provides bulletin-level system rollups; Impact Matrix provides requirement-level results. Missing review is insufficient evidence, not no impact. Show provisional AI suggestion separately from approved human decision; incomplete approvals cannot establish closure. Dashboard includes counts by scheme, expected and approved system reviews, completion and pending team reviews. Formula-derived summaries, cached results, filters, freeze panes, decision colors and formula injection protection. Filtered exports label their scope and cannot establish closure. Test cross-scheme ID collisions, multiple revisions, run selection, incomplete and duplicate reviews, formulas, workbook round trip and single-report compatibility. Synthetic data only; no real Jira integration. The standalone user workbook is maintained in the private library, not committed here.
