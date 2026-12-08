@@ -14,6 +14,13 @@ class ReleaseStore:
         with self._lock:
             return self._releases[self._active]
 
+    def resolve(self, version: str | None = None) -> Release:
+        with self._lock:
+            key = self._active if version is None else version
+            if key not in self._releases:
+                raise ValueError("Unknown release")
+            return self._releases[key]
+
     def publish(self, release: Release, approved: bool) -> Release:
         if not approved:
             raise ValueError("Explicit demo approval required")

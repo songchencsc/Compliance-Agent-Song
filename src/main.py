@@ -30,6 +30,7 @@ JIRA = MockJira()
 class MatrixRequest(BaseModel):
     bulletin: Bulletin
     reviews: list[ReviewInput] = Field(default_factory=list)
+    config_release: str | None = None
 
 
 @app.get("/health")
@@ -44,7 +45,10 @@ def schema():
 
 @app.post("/review/matrix")
 def matrix(request: MatrixRequest):
-    release = STORE.current()
+    try:
+        release = STORE.resolve(request.config_release)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
     ids = {r.requirement_id for r in request.bulletin.requirements}
     reviews = {}
     for review in request.reviews:
